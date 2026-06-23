@@ -223,26 +223,28 @@ def main():
         screen.blit(bg_img, [0, 0])
         
         for bomb in bombs:
+            # こうかとんの矩形（rct）と爆弾の矩形が重なっているか判定
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                 bird.change_img(8, screen)
                 fonto = pg.font.Font(None, 80)
-                txt = fonto.render("Game Over", True, (255, 0, 0))
-                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                txt = fonto.render("Game Over", True, (255, 0, 0))# 赤色で"Game Over"の文字を作成
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])# 画面中央付近に文字を描画
                 pg.display.update()
                 time.sleep(1)
                 return
         for j,beam in enumerate(beams):
+            # ビームと爆弾がどちらも存在する場合（Noneではない場合）
             for i,bomb in enumerate(bombs):
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
                         bird.change_img(6, screen)
                         explosions.append(Explosion(bomb))
                         pg.display.update()
-                        beams[j]=None
-                        bombs[i]=None
-                        score.score += 1
-        bombs = [bomb for bomb in bombs if bomb is not None]
+                        beams[j]=None# 衝突したビームを消去マーク（None）にする
+                        bombs[i]=None# 衝突した爆弾を消去マーク（None）にする
+                        score.score += 1# スコアを1点加算
+        bombs = [bomb for bomb in bombs if bomb is not None]# リストの中からNone（消去された爆弾）を除外し、存在する爆弾だけを残す（リスト内包表記）
         beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
         explosions = [e for e in explosions if e.life > 0]
         key_lst = pg.key.get_pressed()
